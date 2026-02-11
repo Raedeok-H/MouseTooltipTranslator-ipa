@@ -1,5 +1,6 @@
 import translator from "/src/translator/index.js";
 import * as util from "/src/util";
+import TextUtil from "/src/util/text_util.js";
 
 var fallbackEngineActList = [
   "google",
@@ -38,6 +39,8 @@ export async function translate(
     reverseLang,
     engine,
   });
+
+  response = await applyEnglishIpaIfNeeded(response, text);
 
   response = wrappingFailTranslateResult(
     response,
@@ -138,6 +141,48 @@ async function translateWithFallbackEngine(
 }
 
 const getTranslateCached = util.cacheFn(getTranslate);
+
+const getEnglishIpaCached = util.cacheFn(fetchEnglishIpa);
+
+async function applyEnglishIpaIfNeeded(response, text) {
+  if (!response || response.isBroken) return response;
+  if (setting["tooltipInfoTransliteration"] !== "true") return response;
+  if (response.sourceLang !== "en") return response;
+
+  const trimmed = TextUtil.trimAllSpace(text);
+  if (!isSingleEnglishWord(trimmed)) return response;
+
+  const ipa = await getEnglishIpaCached(trimmed.toLowerCase());
+  if (ipa) {
+    response.transliteration = ipa;
+  }
+  return response;
+}
+
+function isSingleEnglishWord(word) {
+  if (!word || word.includes(" ")) return false;
+  return /^[A-Za-z][A-Za-z'-]*$/.test(word);
+}
+
+async function fetchEnglishIpa(word) {
+  try {
+    const res = await fetch(
+      `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(
+        word
+      )}`
+    );
+    if (!res.ok) return "";
+    const data = await res.json();
+    if (!Array.isArray(data) || !data.length) return "";
+    const entry = data[0] || {};
+    if (entry.phonetic) return entry.phonetic;
+    const phonetics = Array.isArray(entry.phonetics) ? entry.phonetics : [];
+    const phoneticText = phonetics.find((p) => p && p.text)?.text;
+    return phoneticText || "";
+  } catch (e) {
+    return "";
+  }
+}
 
 async function getTranslate(text, sourceLang, targetLang, engine) {
   return await translator[engine].translate(text, sourceLang, targetLang);

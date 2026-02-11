@@ -145,13 +145,13 @@ export var settingDict = {
     settingTab: "main",
   },
   translatorVendor: {
-    default: "google",
+    default: "papago",
     i18nKey: "Translator_Engine",
     optionList: translatorList,
     settingTab: "main",
   },
   translateWhen: {
-    default: "mouseoverselect",
+    default: "select",
     i18nKey: "Translate_When",
     optionList: translateActionList,
     settingTab: "main",
@@ -169,13 +169,13 @@ export var settingDict = {
     settingTab: "main",
   },
   ocrLang: {
-    default: "jpn_vert",
+    default: "kor",
     i18nKey: "OCR_Language",
     optionList: ocrLangList,
     settingTab: "main",
   },
   translateReverseTarget: {
-    default: "null",
+    default: "en",
     i18nKey: "Reverse_Translate_Language",
     optionList: langListWithNone,
     settingTab: "main",
@@ -265,7 +265,7 @@ export var settingDict = {
     settingTab: "graphic",
   },
   tooltipWidth: {
-    default: "200",
+    default: "500",
     i18nKey: "Tooltip_Width",
     optionList: tooltipWidth,
     settingTab: "graphic",
@@ -410,7 +410,7 @@ export var settingDict = {
     settingTab: "advanced",
   },
   tooltipInfoTransliteration: {
-    default: "false",
+    default: "true",
     i18nKey: "Tooltip_Info_Transliteration",
     optionList: toggleList,
     settingTab: "advanced",
